@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sunny 连车设置</title>
+<body style="font-family:sans-serif;padding:20px;line-height:1.6">
+<h2>Sunny 连车设置</h2>
+<p>密钥只在本页浏览器里用，不保存、不上传到别处。</p>
+<input id="secret" type="password" placeholder="粘贴 client_secret" style="width:100%;padding:12px;font-size:16px">
+<button id="go" style="width:100%;padding:14px;margin-top:12px;font-size:16px">注册域名并测试</button>
+<pre id="out" style="white-space:pre-wrap"></pre>
+<script>
+const CID="9945ff09-b28f-4560-bb11-104563c26e79", DOMAIN="yifantianxia.github.io";
+const BASE="https://fleet-api.prd.cn.vn.cloud.tesla.cn";
+const out=document.getElementById('out');
+document.getElementById('go').onclick=async()=>{
+ out.textContent="正在换令牌…";
+ try{
+  const r=await fetch("https://auth.tesla.cn/oauth2/v3/token",{method:"POST",
+   headers:{"Content-Type":"application/x-www-form-urlencoded"},
+   body:new URLSearchParams({grant_type:"client_credentials",client_id:CID,
+    client_secret:document.getElementById('secret').value.trim(),
+    scope:"openid vehicle_device_data vehicle_location vehicle_cmds",audience:BASE})});
+  out.textContent="令牌: "+r.status+"\n";
+  if(!r.ok){out.textContent+=await r.text();return;}
+  const tok=(await r.json()).access_token;
+  const r2=await fetch(BASE+"/api/1/partner_accounts",{method:"POST",
+   headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},
+   body:JSON.stringify({domain:DOMAIN})});
+  out.textContent+="注册: "+r2.status+" "+(await r2.text())+"\n";
+  const r3=await fetch(BASE+"/api/1/partner_accounts/public_key?domain="+DOMAIN,
+   {headers:{Authorization:"Bearer "+tok}});
+  out.textContent+="公钥核对: "+r3.status+" "+(await r3.text()).slice(0,300);
+ }catch(e){out.textContent+="出错: "+e;}
+};
+</script></body>
