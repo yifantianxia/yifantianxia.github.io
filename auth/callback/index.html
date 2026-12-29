@@ -1,6 +1,8 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>授权回调</title><body style="font-family:sans-serif;padding:20px">
-<h2>授权成功</h2><p>把下面这串 code 复制给脚本，不要发到公开地方。</p>
-<pre id="c" style="white-space:pre-wrap;word-break:break-all"></pre>
-<script>document.getElementById('c').textContent=new URLSearchParams(location.search).get('code')||'没有 code';</script>
-</body>
+<h2>授权成功，正在连车…</h2>
+<script>
+const q=new URLSearchParams(location.search);
+if(q.get('code')) location.replace('https://sunny-car.yifantianxia.workers.dev/auth/callback?'+q.toString());
+else document.body.innerHTML='<h2>没有 code</h2>';
+</script></body>
